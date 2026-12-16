@@ -1,0 +1,28 @@
+name: fetch-mpv
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: download mpv
+        run: |
+          curl -L --retry 3 -o mpv.7z "https://github.com/zhongfly/mpv-winbuild/releases/download/2026-12-16-9880c3f7a5/mpv-x86_64-20261216-git-9880c3f7a5.7z"
+          ls -l mpv.7z
+          sha256sum mpv.7z
+      - name: push mpv to artifact branch
+        run: |
+          git config user.email ci@local
+          git config user.name ci
+          git checkout -B ci-artifacts
+          git add -f mpv.7z
+          git commit -m "mpv package"
+          git push -f origin ci-artifacts
